@@ -6,7 +6,6 @@ on:
 
 permissions:
   contents: read
-  packages: write
 
 jobs:
   code-safety:
@@ -20,16 +19,15 @@ jobs:
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
         with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
       - uses: docker/build-push-action@v6
         with:
           context: .
           push: true
           tags: |
-            ghcr.io/nick-codes-47/python-cicd-kata:latest
-            ghcr.io/nick-codes-47/python-cicd-kata:${{ github.sha }}
+            docker.io/nickcodes47/python-cicd-kata:latest
+            docker.io/nickcodes47/python-cicd-kata:${{ github.sha }}
 
   deploy:
     needs: push-to-registry
@@ -39,7 +37,7 @@ jobs:
       - name: Trigger Render deploy
         env:
           HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
-          IMG: ghcr.io/nick-codes-47/python-cicd-kata:${{ github.sha }}
+          IMG: docker.io/nickcodes47/python-cicd-kata:${{ github.sha }}
         run: curl --fail -sS -G --data-urlencode "imgURL=${IMG}" "${HOOK}"
       - name: Enlace
         run: echo "[Abrir la app](${{ vars.RENDER_URL }})" >> $GITHUB_STEP_SUMMARY
